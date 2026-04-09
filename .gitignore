@@ -1,0 +1,14 @@
+# Superpowers brainstorm sessions
+.superpowers/
+
+# Visual assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.svg
+*.ico
+*.webp
+*.tiff
+*.psd
