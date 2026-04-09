@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CarData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/car_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+car_name = "Green Cruiser"
+sprite_path = "res://Mini Pixel Pack 2/Cars/Player_green (16 x 16).png"
+max_speed = 260.0
+acceleration = 200.0
+braking = 420.0
+offroad_handling = 0.6

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+driver_name = "Slime"
+icon_path = "res://Mini Pixel Pack 2/Player sprite icons/Slime (32 x 32).png"
+perk_description = "Balanced"
+max_speed_modifier = 10.0
+acceleration_modifier = 10.0
+braking_modifier = 10.0
+offroad_handling_modifier = 0.05
