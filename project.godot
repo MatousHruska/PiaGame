@@ -26,9 +26,9 @@ GameManager="*res://scripts/game_manager.gd"
 
 window/size/viewport_width=384
 window/size/viewport_height=640
+window/size/mode=2
 window/size/window_width_override=1152
 window/size/window_height_override=648
-window/size/mode=2
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 

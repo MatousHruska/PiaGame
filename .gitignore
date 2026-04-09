@@ -1,6 +1,10 @@
 # Superpowers brainstorm sessions
 .superpowers/
 
+# Godot
+.godot/
+addons/
+
 # Visual assets
 *.png
 *.jpg

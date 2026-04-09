@@ -8,6 +8,10 @@ signal race_failed
 @onready var camera: Camera2D = $Camera2D
 @onready var hud: CanvasLayer = $HUD
 @onready var finish_line: Area2D = $FinishLine
+@onready var track: Node2D = $Track
+
+var soft_obstacle_scene: PackedScene = preload("res://scenes/race/soft_obstacle.tscn")
+var hard_obstacle_scene: PackedScene = preload("res://scenes/race/hard_obstacle.tscn")
 
 var race_time: float = 0.0
 var race_active: bool = false
@@ -20,6 +24,7 @@ func _ready() -> void:
 		GameManager.selected_car = load("res://resources/cars/car_1.tres")
 		GameManager.selected_driver = load("res://resources/drivers/slime.tres")
 
+	_spawn_obstacles_from_ldtk()
 	player.setup(GameManager.selected_car, GameManager.selected_driver)
 	player.exploded.connect(_on_player_exploded)
 	player.finished.connect(_on_player_finished)
@@ -53,14 +58,47 @@ func _process(delta: float) -> void:
 
 func _get_road_bounds(y_pos: float) -> Vector2:
 	# Returns Vector2(left_edge, right_edge) based on current zone
-	if y_pos > -2000:  # Summer
-		return Vector2(128.0, 256.0)
-	elif y_pos > -4000:  # Highway (wider road)
-		return Vector2(48.0, 336.0)
-	elif y_pos > -6000:  # Desert
-		return Vector2(128.0, 256.0)
-	else:  # Winter
-		return Vector2(128.0, 256.0)
+	# Road center is at x=192. Standard road = 64px wide, Highway = 96px wide.
+	# LDtk track is offset by Track.position.y = -8000
+	if y_pos > -2000:  # Summer (road 64px: x=160-224)
+		return Vector2(160.0, 224.0)
+	elif y_pos > -4000:  # Highway (road 96px: x=144-240)
+		return Vector2(144.0, 240.0)
+	elif y_pos > -6000:  # Desert (road 64px: x=160-224)
+		return Vector2(160.0, 224.0)
+	else:  # Winter (road 64px: x=160-224)
+		return Vector2(160.0, 224.0)
+
+func _spawn_obstacles_from_ldtk() -> void:
+	# Walk the imported LDtk scene tree looking for entity markers
+	# and replace them with actual obstacle scenes.
+	# The LDtk importer creates nodes with metadata or specific naming.
+	var entities_to_process: Array[Node] = []
+	_collect_ldtk_entities(track, entities_to_process)
+
+	for entity in entities_to_process:
+		var obstacle_scene: PackedScene = null
+		var entity_id: String = entity.name
+
+		# The LDtk importer names entities based on their identifier
+		if "SoftObstacle" in entity_id:
+			obstacle_scene = soft_obstacle_scene
+		elif "HardObstacle" in entity_id:
+			obstacle_scene = hard_obstacle_scene
+
+		if obstacle_scene:
+			var obstacle = obstacle_scene.instantiate()
+			obstacle.global_position = entity.global_position
+			track.add_child(obstacle)
+			entity.queue_free()
+
+func _collect_ldtk_entities(node: Node, result: Array[Node]) -> void:
+	for child in node.get_children():
+		# Check if this is an LDtk entity (by name pattern or metadata)
+		if "SoftObstacle" in child.name or "HardObstacle" in child.name:
+			result.append(child)
+		else:
+			_collect_ldtk_entities(child, result)
 
 func _on_player_exploded() -> void:
 	race_active = false
