@@ -14,7 +14,7 @@ var race_active: bool = false
 var track_length: float = 8000.0  # total Y distance of track (negative direction)
 
 func _ready() -> void:
-	# Temporary fallback for testing without menu
+	# Development fallback: allows running RaceScreen directly without menu
 	if GameManager.selected_car == null:
 		GameManager.selected_car = load("res://resources/cars/car_1.tres")
 		GameManager.selected_driver = load("res://resources/drivers/slime.tres")
