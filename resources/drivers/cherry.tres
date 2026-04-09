@@ -8,6 +8,6 @@ driver_name = "Cherry"
 icon_path = "res://Mini Pixel Pack 2/Player sprite icons/Cherry (32 x 32).png"
 perk_description = "+Acceleration"
 max_speed_modifier = 0.0
-acceleration_modifier = 50.0
+acceleration_modifier = 17.0
 braking_modifier = 0.0
 offroad_handling_modifier = 0.0

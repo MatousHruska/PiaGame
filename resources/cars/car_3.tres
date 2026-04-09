@@ -6,7 +6,7 @@
 script = ExtResource("1")
 car_name = "Red Rocket"
 sprite_path = "res://Mini Pixel Pack 2/Cars/Player_red (16 x 16).png"
-max_speed = 320.0
-acceleration = 250.0
-braking = 350.0
+max_speed = 107.0
+acceleration = 83.0
+braking = 117.0
 offroad_handling = 0.35

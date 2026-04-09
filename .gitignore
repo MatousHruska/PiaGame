@@ -4,6 +4,11 @@
 # Godot
 .godot/
 addons/
+*.import
+
+# LDtk importer output (regenerated on import)
+levels/levels/
+levels/tilesets/
 
 # Visual assets
 *.png

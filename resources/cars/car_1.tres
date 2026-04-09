@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 car_name = "Blue Runner"
-sprite_path = "res://Mini Pixel Pack 2/Cars/Player_blue (16 x 16).png"
-max_speed = 280.0
-acceleration = 220.0
-braking = 380.0
+sprite_path = "res://Mini Pixel Pack 2/Cars/CupraCar.png"
+max_speed = 93.0
+acceleration = 73.0
+braking = 127.0
 offroad_handling = 0.5

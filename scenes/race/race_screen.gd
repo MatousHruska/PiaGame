@@ -18,6 +18,12 @@ var race_active: bool = false
 var track_length: float = 8000.0  # total Y distance of track (negative direction)
 var road_center_x: float = 192.0  # road is always centered at this world X
 
+# --- Camera ---
+var camera_base_offset: float = 60.0   # car sits this many px below screen center
+var camera_speed_offset: float = 0.0   # dynamic offset based on speed
+var camera_speed_offset_max: float = 15.0  # max additional look-ahead at top speed
+var camera_ease_speed: float = 3.0     # how fast camera eases toward target
+
 func _ready() -> void:
 	# Development fallback: allows running RaceScreen directly without menu
 	if GameManager.selected_car == null:
@@ -37,13 +43,19 @@ func _process(delta: float) -> void:
 
 	race_time += delta
 
-	# Camera follows player vertically, stays centered on road horizontally
-	camera.position = Vector2(road_center_x, player.position.y)
+	# Camera: car sits near bottom of screen, look-ahead increases with speed
+	var speed_ratio: float = player.forward_speed / player.max_speed if player.max_speed > 0 else 0.0
+	var target_offset: float = camera_base_offset + speed_ratio * camera_speed_offset_max
+	camera_speed_offset = lerp(camera_speed_offset, target_offset, camera_ease_speed * delta)
+	camera.position = Vector2(road_center_x, player.position.y - camera_speed_offset)
 
 	# Update HUD
 	hud.update_speed(player.forward_speed)
 	var progress = 1.0 - (player.position.y / -track_length)
 	hud.update_progress(clamp(progress, 0.0, 1.0))
+
+	# Zone color for off-road particles
+	player.zone_color = _get_zone_color(player.position.y)
 
 	# Off-road detection
 	var bounds = _get_road_bounds(player.position.y)
@@ -68,6 +80,16 @@ func _get_road_bounds(y_pos: float) -> Vector2:
 		return Vector2(160.0, 224.0)
 	else:  # Winter (road 64px: x=160-224)
 		return Vector2(160.0, 224.0)
+
+func _get_zone_color(y_pos: float) -> Color:
+	if y_pos > -2000:  # Summer
+		return Color(0.3, 0.65, 0.2)    # green grass
+	elif y_pos > -4000:  # Highway
+		return Color(0.35, 0.55, 0.75)  # blue-gray water/concrete
+	elif y_pos > -6000:  # Desert
+		return Color(0.76, 0.64, 0.35)  # sandy tan
+	else:  # Winter
+		return Color(0.9, 0.92, 0.95)   # white snow
 
 func _spawn_obstacles_from_ldtk() -> void:
 	# Walk the imported LDtk scene tree looking for entity markers

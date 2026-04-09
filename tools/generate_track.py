@@ -142,6 +142,8 @@ def make_tile_layer(identifier, tileset_def, order):
         "tilePivotX": 0,
         "tilePivotY": 0,
         "biomeFieldUid": None,
+        "intGridValues": [],
+        "intGridValuesGroups": [],
     }
     LAYER_DEFS.append(layer)
     return layer
@@ -178,6 +180,8 @@ def make_entity_layer(identifier):
         "tilePivotX": 0,
         "tilePivotY": 0,
         "biomeFieldUid": None,
+        "intGridValues": [],
+        "intGridValuesGroups": [],
     }
     LAYER_DEFS.append(layer)
     return layer
@@ -239,6 +243,7 @@ ENTITY_DEFS = [
         "pivotX": 0.5,
         "pivotY": 0.5,
         "fieldDefs": [],
+        "uiTileRect": None,
     },
     {
         "identifier": "HardObstacle",
@@ -273,6 +278,7 @@ ENTITY_DEFS = [
         "pivotX": 0.5,
         "pivotY": 0.5,
         "fieldDefs": [],
+        "uiTileRect": None,
     },
 ]
 
