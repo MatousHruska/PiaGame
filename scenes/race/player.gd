@@ -57,8 +57,9 @@ func _physics_process(delta: float) -> void:
 	velocity = Vector2(lateral, -forward_speed)
 	move_and_slide()
 
-	# Clamp X position to viewport
-	position.x = clamp(position.x, 8.0, 376.0)
+	# Clamp X position to viewport (dynamic for expanded viewports)
+	var vp_width = get_viewport().get_visible_rect().size.x
+	position.x = clamp(position.x, 8.0, vp_width - 8.0)
 
 	if hit_flash_timer > 0.0:
 		hit_flash_timer -= delta

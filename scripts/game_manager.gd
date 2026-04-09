@@ -11,6 +11,13 @@ var leaderboard: Array[Dictionary] = []
 var last_race_finished: bool = false
 var last_race_time: float = 0.0
 
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fullscreen"):
+		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+		else:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
 func add_leaderboard_entry(time: float, car_name: String, driver_name: String) -> void:
 	leaderboard.append({
 		"time": time,

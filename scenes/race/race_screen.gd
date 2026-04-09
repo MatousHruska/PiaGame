@@ -12,6 +12,7 @@ signal race_failed
 var race_time: float = 0.0
 var race_active: bool = false
 var track_length: float = 8000.0  # total Y distance of track (negative direction)
+var road_center_x: float = 192.0  # road is always centered at this world X
 
 func _ready() -> void:
 	# Development fallback: allows running RaceScreen directly without menu
@@ -31,8 +32,8 @@ func _process(delta: float) -> void:
 
 	race_time += delta
 
-	# Camera follows player vertically
-	camera.position.y = player.position.y
+	# Camera follows player vertically, stays centered on road horizontally
+	camera.position = Vector2(road_center_x, player.position.y)
 
 	# Update HUD
 	hud.update_speed(player.forward_speed)
