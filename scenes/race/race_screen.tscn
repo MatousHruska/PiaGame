@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/race/race_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/race/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/race/hud.tscn" id="3_hud"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_finish"]
+size = Vector2(384, 16)
+
+[node name="RaceScreen" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Track" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(192, 0)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(192, 0)
+limit_left = 0
+limit_right = 384
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="FinishLine" type="Area2D" parent="."]
+position = Vector2(192, -8000)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FinishLine"]
+shape = SubResource("RectangleShape2D_finish")

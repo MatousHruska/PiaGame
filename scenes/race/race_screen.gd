@@ -1,0 +1,80 @@
+# scenes/race/race_screen.gd
+extends Node2D
+
+signal race_finished(time: float)
+signal race_failed
+
+@onready var player: CharacterBody2D = $Player
+@onready var camera: Camera2D = $Camera2D
+@onready var hud: CanvasLayer = $HUD
+@onready var finish_line: Area2D = $FinishLine
+
+var race_time: float = 0.0
+var race_active: bool = false
+var track_length: float = 8000.0  # total Y distance of track (negative direction)
+
+func _ready() -> void:
+	# Temporary fallback for testing without menu
+	if GameManager.selected_car == null:
+		GameManager.selected_car = load("res://resources/cars/car_1.tres")
+		GameManager.selected_driver = load("res://resources/drivers/slime.tres")
+
+	player.setup(GameManager.selected_car, GameManager.selected_driver)
+	player.exploded.connect(_on_player_exploded)
+	player.finished.connect(_on_player_finished)
+	finish_line.body_entered.connect(_on_finish_line_entered)
+	race_active = true
+
+func _process(delta: float) -> void:
+	if not race_active:
+		return
+
+	race_time += delta
+
+	# Camera follows player vertically
+	camera.position.y = player.position.y
+
+	# Update HUD
+	hud.update_speed(player.forward_speed)
+	var progress = 1.0 - (player.position.y / -track_length)
+	hud.update_progress(clamp(progress, 0.0, 1.0))
+
+	# Off-road detection
+	var bounds = _get_road_bounds(player.position.y)
+	var on_road = player.position.x > bounds.x and player.position.x < bounds.y
+	player.is_on_road = on_road
+	if not on_road:
+		var road_center = (bounds.x + bounds.y) / 2.0
+		var dir = sign(road_center - player.position.x)
+		hud.show_offroad_arrow(true, 0.0 if dir > 0 else PI)
+	else:
+		hud.show_offroad_arrow(false, 0.0)
+
+func _get_road_bounds(y_pos: float) -> Vector2:
+	# Returns Vector2(left_edge, right_edge) based on current zone
+	if y_pos > -2000:  # Summer
+		return Vector2(128.0, 256.0)
+	elif y_pos > -4000:  # Highway (wider road)
+		return Vector2(48.0, 336.0)
+	elif y_pos > -6000:  # Desert
+		return Vector2(128.0, 256.0)
+	else:  # Winter
+		return Vector2(128.0, 256.0)
+
+func _on_player_exploded() -> void:
+	race_active = false
+	await get_tree().create_timer(1.0).timeout
+	race_failed.emit()
+
+func _on_player_finished() -> void:
+	race_active = false
+	GameManager.add_leaderboard_entry(
+		race_time,
+		GameManager.selected_car.car_name,
+		GameManager.selected_driver.driver_name
+	)
+	race_finished.emit(race_time)
+
+func _on_finish_line_entered(body: Node2D) -> void:
+	if body == player:
+		player.cross_finish_line()
